@@ -1,0 +1,26 @@
+<h2>Moje javne nabavke</h2>
+
+@for (n of nabavke; track n.id) {
+    <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+        <p><strong>Nabavka #{{ n.id }}</strong> | Status: {{ n.status }}</p>
+
+        @if (n.status === 'OTVORENA') {
+            <p>Preostalo vreme: {{ preostaloVremena(n) }}</p>
+        } @else {
+            <p><strong>Pobednik:</strong> {{ n.nazivPobednika || "Nijedna ponuda nije stigla" }}</p>
+        }
+
+        <table border="1" cellpadding="4">
+            <tr><th>Proizvod</th><th>Količina</th></tr>
+            @for (s of n.stavke; track s.id) {
+                <tr>
+                    <td>{{ s.nazivProizvoda }}</td>
+                    <td>{{ s.kolicina }}</td>
+                </tr>
+            }
+            
+        </table>
+    </div>
+} @empty {
+    <p>Nemate otvorenih javnih nabavki.</p>
+}

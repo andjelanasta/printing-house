@@ -1,0 +1,14 @@
+<h2>Zaboravljena lozinka</h2>
+
+@if (!poslato) {
+    <div>
+        Unesite email povezan sa vašim nalogom:
+        <input type="email" [(ngModel)]="email" name="email"><br>
+        <button (click)="posalji()">Pošalji link za reset</button>
+    </div>
+} @else {
+    <p>{{ poruka }}</p>
+}
+
+<hr>
+<a routerLink="/">Nazad na prijavu</a>

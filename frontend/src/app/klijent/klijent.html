@@ -1,0 +1,57 @@
+<h2>Moj profil</h2>
+<span [style.color]="greska ? 'red' : 'green'">{{ poruka }}</span>
+
+@if (ulogovan; as u) {
+    @if (!editMod) {
+        <p><strong>{{ u.ime }} {{ u.prezime }}</strong></p>
+        <p>{{ u.email }} | {{ u.telefon }}</p>
+        @if (u.nazivInstitucije) {
+            <p><strong>Firma:</strong> {{ u.nazivInstitucije }} | {{ u.adresa }}</p>
+        }
+        <img [src]="'http://localhost:8080/uploads/profile-images/' + u.profilnaSlika" width="80" height="80"><br>
+        <button (click)="ukljuciEditMod()">Izmeni profil</button>
+
+        <h4>Promeni profilnu sliku</h4>
+        <input type="file" accept="image/jpeg,image/png,image/gif" (change)="onFileSelected($event)">
+        <button (click)="promeniSliku()">Sačuvaj sliku</button>
+    } @else {
+        <div>
+            Ime: <input type="text" [(ngModel)]="editIme" name="editIme"><br>
+            Prezime: <input type="text" [(ngModel)]="editPrezime" name="editPrezime"><br>
+            Telefon: <input type="text" [(ngModel)]="editTelefon" name="editTelefon"><br>
+            Email: <input type="email" [(ngModel)]="editEmail" name="editEmail"><br>
+
+            @if (u.tipKorisnika === "KLIJENT_PRAVNO") {
+                Naziv firme: <input type="text" [(ngModel)]="editNazivInstitucije" name="editNazivInstitucije"><br>
+                Adresa: <input type="text" [(ngModel)]="editAdresa" name="editAdresa"><br>
+            }
+            
+
+
+            <button (click)="sacuvajIzmenu()">Sačuvaj</button>
+            <button (click)="otkaziIzmenu()">Otkaži</button>
+        </div>
+    }
+}
+
+<h3>Moje narudžbine</h3>
+@for (f of fakture; track f.id) {
+    <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+        <p><strong>Štamparija:</strong> {{ f.nazivStamparije }} | <strong>Status:</strong> {{ f.status }}</p>
+        <table border="1" cellpadding="4">
+            <tr><th>Proizvod</th><th>Boja</th><th>Količina</th><th>Cena</th></tr>
+            @for (s of f.stavke; track s.id) {
+                <tr>
+                    <td>{{ s.nazivProizvoda }}</td>
+                    <td>{{ s.boja }}</td>
+                    <td>{{ s.kolicina }}</td>
+                    <td>{{ s.ukupnaCenaStavke }} din</td>
+                </tr>
+            }
+        </table>
+        <p><strong>Ukupno: {{ f.ukupanIznos }} din</strong></p>
+        <a [href]="'http://localhost:8080/fakture/' + f.id + '/pdf'" target="_blank">📄 Preuzmi PDF fakturu</a>
+    </div>
+} @empty {
+    <p>Nemate narudžbina.</p>
+}

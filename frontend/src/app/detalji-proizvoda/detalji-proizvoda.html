@@ -1,0 +1,90 @@
+@if (greska) {
+    <p style="color: red">{{ greska }}</p>
+} @else if (proizvod; as p) {
+    <h2>{{ p.naziv }}</h2>
+    @if (p.slikaUrl) {
+        <img [src]="'http://localhost:8080/uploads/product-images/' + p.slikaUrl" style="width: 100%; height: 120px; object-fit: contain; background-color: #f5f5f5;">
+    }
+    <p>{{ p.opis }}</p>
+    <p><strong>Šifra:</strong> {{ p.sifra }}</p>
+    <p><strong>Kategorija:</strong> {{ p.nazivKategorije }} / {{ p.nazivPotkategorije }}</p>
+    <p><strong>Cena:</strong> {{ p.jedinicnaCena }} din</p>
+    <p><strong>Na lageru:</strong> {{ p.kolicinaNaLageru }}</p>
+
+    <p><strong>Dostupne boje:</strong> {{ p.boje.join(", ") }}</p>
+
+    <h3>Usluge štampe</h3>
+    <table border="1" cellpadding="6">
+        <tr><th>Tip štampe</th><th>Dodatna cena</th><th>Max. dimenzije</th></tr>
+        @for (usl of p.uslugeStampe; track usl.id) {
+            <tr>
+                <td>{{ usl.tipStampe }}</td>
+                <td>{{ usl.dodatnaCenaPoKomadu }} din</td>
+                <td>{{ usl.maxSirinaMm }} x {{ usl.maxVisinaMm }} mm</td>
+            </tr>
+        }
+    </table>
+
+    <hr>
+    @if (!ulogovan || ulogovan.tipKorisnika === "KLIJENT_FIZICKO" || ulogovan.tipKorisnika === "KLIJENT_PRAVNO") {
+        <h3>Poruči</h3>
+        <div>
+            Boja:
+            <select [(ngModel)]="izabranaBoja" name="izabranaBoja">
+                @for (b of p.boje; track b) {
+                    <option [value]="b">{{ b }}</option>
+                }
+            </select>
+
+            Usluga štampe:
+            <select [(ngModel)]="izabranaUslugaId" name="izabranaUslugaId">
+                <option [ngValue]="null">Bez dodatne usluge</option>
+                @for (u of p.uslugeStampe; track u.id) {
+                    <option [ngValue]="u.id">{{ u.tipStampe }} (+{{ u.dodatnaCenaPoKomadu }} din)</option>
+                }
+            </select>
+
+            Količina: <input type="number" [(ngModel)]="kolicina" name="kolicina" min="1"><br>
+            Tekst za štampu (opciono): <input type="text" [(ngModel)]="tekstZaStampu" name="tekstZaStampu"><br>
+
+            <strong>Ukupno: {{ ukupnaCena }} din</strong><br>
+
+            <span style="color: green">{{ poruka }}</span><br>
+            <button (click)="dodajUKorpu()">Dodaj u korpu</button>
+            <button (click)="idiNaKorpu()">Idi na korpu</button>
+        </div>
+    } @else {
+        <p><em>Poručivanje je dostupno samo klijentima.</em></p>
+    }
+
+    <hr>
+    <h3>Ocena proizvoda</h3>
+    @if (ulogovan) {
+        <button (click)="oceni('LIKE')" [style.fontWeight]="mojaOcena === 'LIKE' ? 'bold' : 'normal'">
+            👍 {{ brojLajkova }}
+        </button>
+        <button (click)="oceni('DISLIKE')" [style.fontWeight]="mojaOcena === 'DISLIKE' ? 'bold' : 'normal'">
+            👎 {{ brojDislajkova }}
+        </button>
+    } @else {
+        <p>👍 {{ brojLajkova }} &nbsp; 👎 {{ brojDislajkova }} (prijavite se da ocenite)</p>
+    }
+
+    <hr>
+    <h3>Komentari</h3>
+    @if (ulogovan) {
+        <textarea [(ngModel)]="noviKomentar" name="noviKomentar" placeholder="Napišite komentar..."></textarea>
+        <button (click)="posaljiKomentar()">Pošalji komentar</button>
+    }
+
+    @for (k of komentari; track k.id) {
+        <div style="border-bottom: 1px solid #ddd; padding: 8px 0;">
+            <strong>{{ k.imeKlijenta }}</strong> — {{ k.datum | date:'dd.MM.yyyy HH:mm' }}
+            <p>{{ k.tekst }}</p>
+        </div>
+    } @empty {
+        <p>Još nema komentara.</p>
+    }
+} @else {
+    <p>Učitavanje...</p>
+}

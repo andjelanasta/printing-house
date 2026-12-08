@@ -1,0 +1,29 @@
+h2 {
+  text-align: center;
+}
+
+h2::after {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+div:has(> input[name="korisnickoIme"]) {
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 32px;
+  background: var(--paper-card);
+  border-radius: var(--radijus);
+  box-shadow: var(--senka);
+  border-top: 4px solid var(--cyan);
+}
+
+div:has(> input[name="korisnickoIme"]) input {
+  width: 100%;
+}
+
+hr {
+  border: none;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--granica), transparent);
+  margin: 40px 0;
+}

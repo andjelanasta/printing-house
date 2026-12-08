@@ -1,0 +1,33 @@
+<h2>Registracija</h2>
+<div>
+    Tip registracije:
+    <select [(ngModel)]="tipRegistracije" name="tipRegistracije">
+        <option value="KLIJENT_FIZICKO">Klijent - fizičko lice</option>
+        <option value="KLIJENT_PRAVNO">Klijent - pravno lice</option>
+        <option value="STAMPAR">Štamparija</option>
+    </select>
+    <br><br>
+
+    Korisničko ime: <input type="text" [(ngModel)]="korisnickoIme" name="korisnickoIme"><br>
+    Lozinka: <input type="password" [(ngModel)]="lozinka" name="lozinka"><br>
+    Ime: <input type="text" [(ngModel)]="ime" name="ime"><br>
+    Prezime: <input type="text" [(ngModel)]="prezime" name="prezime"><br>
+    Telefon: <input type="text" [(ngModel)]="telefon" name="telefon"><br>
+    Email: <input type="email" [(ngModel)]="email" name="email"><br>
+    Profilna slika: <input type="file" accept="image/jpeg,image/png,image/gif" (change)="onFileSelected($event)"><br>
+
+    @if (jePravnoLiceIliStampar) {
+        <hr>
+        <h3>{{ tipRegistracije === "STAMPAR" ? "Podaci o štampariji" : "Podaci o firmi" }}</h3>
+        Naziv institucije: <input type="text" [(ngModel)]="nazivInstitucije" name="nazivInstitucije"><br>
+        Adresa: <input type="text" [(ngModel)]="adresa" name="adresa"><br>
+        Matični broj (8 cifara): <input type="text" [(ngModel)]="maticniBroj" name="maticniBroj"><br>
+        PIB (9 cifara): <input type="text" [(ngModel)]="pib" name="pib"><br>
+    }
+
+    <br>
+    <span [style.color]="greska ? 'red' : 'green'">{{poruka}}</span><br>
+    <button (click)="registruj()">Registruj se</button>
+</div>
+<hr>
+<a routerLink="/">Nazad na prijavu</a>

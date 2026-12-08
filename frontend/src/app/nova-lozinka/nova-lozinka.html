@@ -1,0 +1,10 @@
+<h2>Postavite novu lozinku</h2>
+
+@if (token) {
+    <div>
+        Nova lozinka: <input type="password" [(ngModel)]="novaLozinka" name="novaLozinka"><br>
+        <button (click)="resetuj()">Sačuvaj novu lozinku</button>
+    </div>
+}
+
+<span [style.color]="greska ? 'red' : 'green'">{{ poruka }}</span>

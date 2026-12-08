@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+frontend/.angular/
+frontend/dist/
+backend/target/
+
+# Images uploaded while the app is running (seed images are kept)
+backend/uploads/**/*-*-*-*-*.jpg
+backend/uploads/**/*-*-*-*-*.png
+
+# Secrets
+.env
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

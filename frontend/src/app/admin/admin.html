@@ -1,0 +1,131 @@
+<h2>Admin panel</h2>
+<span [style.color]="greska ? 'red' : 'green'">{{poruka}}</span>
+
+<div style="margin: 15px 0;">
+    <button (click)="aktivniTab = 'kategorije'">Kategorije</button>
+    <button (click)="aktivniTab = 'korisnici'">Korisnici</button>
+    <button (click)="aktivniTab = 'statistika'">Statistika</button>
+</div>
+
+@if (aktivniTab === 'kategorije') {
+    <h3>Kategorije</h3>
+    <div>
+        Nova kategorija: <input type="text" [(ngModel)]="novaKategorija" name="novaKategorija">
+        <button (click)="dodajKategoriju()">Dodaj</button>
+    </div>
+
+    <table border="1" cellpadding="6" style="margin-top: 10px;">
+        <tr><th>Naziv</th><th>Akcije</th></tr>
+        @for (k of kategorije; track k.id) {
+            <tr>
+                <td>
+                    @if (izmenaKategorijeId === k.id) {
+                        <input type="text" [(ngModel)]="izmenaKategorijeNaziv" [name]="'izmena' + k.id">
+                    } @else {
+                        {{ k.naziv }}
+                    }
+                </td>
+                <td>
+                    @if (izmenaKategorijeId === k.id) {
+                        <button (click)="sacuvajIzmenuKategorije()">Sačuvaj</button>
+                    } @else {
+                        <button (click)="pocniIzmenuKategorije(k)">Izmeni</button>
+                    }
+                    <button (click)="obrisiKategoriju(k.id)">Obriši</button>
+                </td>
+            </tr>
+        }
+    </table>
+
+    <h3>Potkategorije</h3>
+    <div>
+        Kategorija:
+        <select [(ngModel)]="novaPotkategorijaKategorijaId" name="novaPotkategorijaKategorijaId">
+            <option [value]="0">-- izaberi --</option>
+            @for (k of kategorije; track k.id) {
+                <option [value]="k.id">{{ k.naziv }}</option>
+            }
+        </select>
+        Naziv: <input type="text" [(ngModel)]="novaPotkategorijaNaziv" name="novaPotkategorijaNaziv">
+        <button (click)="dodajPotkategoriju()">Dodaj</button>
+    </div>
+
+    <table border="1" cellpadding="6" style="margin-top: 10px;">
+        <tr><th>Naziv</th><th>Kategorija</th><th>Akcije</th></tr>
+        @for (p of potkategorije; track p.id) {
+            <tr>
+                <td>{{ p.naziv }}</td>
+                <td>{{ p.nazivKategorije }}</td>
+                <td><button (click)="obrisiPotkategoriju(p.id)">Obriši</button></td>
+            </tr>
+        }
+    </table>
+}
+
+@if (aktivniTab === 'korisnici') {
+    <h3>Zahtevi za registraciju (na čekanju)</h3>
+    <table border="1" cellpadding="6">
+        <tr><th>Korisničko ime</th><th>Ime i prezime</th><th>Tip</th><th>Firma</th><th>Akcije</th></tr>
+        @for (k of korisniciNaCekanju; track k.id) {
+            <tr>
+                <td>{{ k.korisnickoIme }}</td>
+                <td>{{ k.ime }} {{ k.prezime }}</td>
+                <td>{{ k.tipKorisnika }}</td>
+                <td>{{ k.nazivInstitucije || "-" }}</td>
+                <td>
+                    <button (click)="odobri(k.id)">Odobri</button>
+                    <button (click)="odbij(k.id)">Odbij</button>
+                </td>
+            </tr>
+        } @empty {
+            <tr><td colspan="5">Nema zahteva na čekanju.</td></tr>
+        }
+    </table>
+
+    <h3>Svi korisnici</h3>
+    <table border="1" cellpadding="6">
+        <tr><th>Korisničko ime</th><th>Ime i prezime</th><th>Tip</th><th>Status</th><th>Akcije</th></tr>
+        @for (k of sviKorisnici; track k.id) {
+            <tr>
+                <td>{{ k.korisnickoIme }}</td>
+                <td>{{ k.ime }} {{ k.prezime }}</td>
+                <td>{{ k.tipKorisnika }}</td>
+                <td>{{ k.status }}</td>
+                <td>
+                    @if (k.status === 'ODOBREN') {
+                        <button (click)="blokiraj(k.id)">Blokiraj</button>
+                    } @else if (k.status === 'ODBIJEN') {
+                        <button (click)="odblokiraj(k.id)">Odblokiraj</button>
+                    }
+                    <button (click)="obrisiKorisnika(k.id)">Obriši</button>
+                </td>
+            </tr>
+        }
+    </table>
+}
+
+@if (aktivniTab === 'statistika') {
+    <h3>Opšta statistika</h3>
+    @if (statistika; as s) {
+        <table border="1" cellpadding="6">
+            <tr><td>Ukupno korisnika</td><td>{{ s.ukupnoKorisnika }}</td></tr>
+            <tr><td>Klijenti (fizička lica)</td><td>{{ s.brojKlijenataFizicka }}</td></tr>
+            <tr><td>Klijenti (pravna lica)</td><td>{{ s.brojKlijenataPravna }}</td></tr>
+            <tr><td>Štamparije</td><td>{{ s.brojStamparija }}</td></tr>
+            <tr><td>Ukupno proizvoda</td><td>{{ s.brojProizvoda }}</td></tr>
+            <tr><td>Ukupno narudžbina</td><td>{{ s.brojNarudzbina }}</td></tr>
+            <tr><td>Ukupan promet</td><td>{{ s.ukupanPromet }} din</td></tr>
+        </table>
+    }
+
+    <h3>Narudžbine po statusu</h3>
+    <table border="1" cellpadding="6">
+        <tr><th>Status</th><th>Broj narudžbina</th></tr>
+        @for (stavka of statusiPromet; track stavka[0]) {
+            <tr>
+                <td>{{ stavka[0] }}</td>
+                <td>{{ stavka[1] }}</td>
+            </tr>
+        }
+    </table>
+}

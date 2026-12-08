@@ -1,0 +1,12 @@
+div:first-of-type {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 20px;
+  background: var(--paper-card);
+  border-radius: var(--radijus);
+  box-shadow: var(--senka);
+  margin-bottom: 24px;
+  border-left: 4px solid var(--yellow);
+}

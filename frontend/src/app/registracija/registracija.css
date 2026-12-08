@@ -1,0 +1,13 @@
+div {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 32px;
+  background: var(--paper-card);
+  border-radius: var(--radijus);
+  box-shadow: var(--senka);
+  border-top: 4px solid var(--magenta);
+}
+
+div input, div select, div textarea {
+  width: 100%;
+}

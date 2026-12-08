@@ -1,0 +1,12 @@
+div:first-of-type button {
+  background: white;
+  color: var(--ink);
+  border: 1.5px solid var(--granica);
+  box-shadow: none;
+}
+
+div:first-of-type button:hover {
+  background: var(--ink);
+  color: white;
+  transform: none;
+}

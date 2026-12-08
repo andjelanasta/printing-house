@@ -1,0 +1,9 @@
+h3 {
+  text-align: right;
+  color: var(--magenta);
+}
+
+button {
+  display: inline-block;
+  margin-top: 14px;
+}

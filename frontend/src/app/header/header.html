@@ -1,0 +1,26 @@
+<nav>
+    <a routerLink="/">Početna</a>
+    <a routerLink="/pretraga">Pretraga proizvoda</a>
+
+    @if (!ulogovan) {
+        <a routerLink="/registracija">Registracija</a>
+    } @else if (ulogovan; as u) {
+        <span>Ulogovan: {{ u.korisnickoIme }} ({{ u.tipKorisnika }})</span>
+
+        @if (u.tipKorisnika === "ADMIN") {
+            <a routerLink="/admin">Admin panel</a>
+        }
+        @if (u.tipKorisnika === "STAMPAR") {
+            <a routerLink="/stampar">Moja štamparija</a>
+        }
+        @if (u.tipKorisnika === "KLIJENT_FIZICKO" || u.tipKorisnika === "KLIJENT_PRAVNO") {
+            <a routerLink="/klijent">Moj profil</a>
+            <a routerLink="/korpa">Korpa</a>
+        }
+        @if (u.tipKorisnika === "KLIJENT_PRAVNO") {
+            <a routerLink="/moje-nabavke">Javne nabavke</a>
+        }
+
+        <button (click)="odjava()">Odjavi se</button>
+    }
+</nav>

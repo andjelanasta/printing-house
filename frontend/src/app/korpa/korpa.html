@@ -1,0 +1,30 @@
+<h2>Korpa</h2>
+<span [style.color]="greska ? 'red' : 'green'">{{ poruka }}</span>
+
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Proizvod</th><th>Boja</th><th>Usluga</th><th>Količina</th><th>Cena</th><th></th>
+    </tr>
+    @for (s of stavke; track $index) {
+        <tr>
+            <td>{{ s.nazivProizvoda }}</td>
+            <td>{{ s.boja }}</td>
+            <td>{{ s.nazivUsluge || "-" }}</td>
+            <td>{{ s.kolicina }}</td>
+            <td>{{ s.ukupnaCenaStavke }} din</td>
+            <td><button (click)="obrisiStavku($index)">Ukloni</button></td>
+        </tr>
+    } @empty {
+        <tr><td colspan="6">Korpa je prazna.</td></tr>
+    }
+</table>
+
+<h3>Ukupno: {{ ukupno }} din</h3>
+
+@if (stavke.length > 0) {
+    <button (click)="poruci()">Poruči</button>
+
+    @if (jePravnoLice) {
+        <button (click)="posaljiKaoJavnuNabavku()">Otvori javnu nabavku (licitacija 10 min)</button>
+    }
+}

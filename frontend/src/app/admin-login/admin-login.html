@@ -1,0 +1,7 @@
+<h2>Administratorska prijava</h2>
+<div>
+    Korisničko ime: <input type="text" [(ngModel)]="korisnickoIme" name="korisnickoIme"><br>
+    Lozinka: <input type="password" [(ngModel)]="lozinka" name="lozinka"><br>
+    <span style="color: red">{{poruka}}</span><br>
+    <button (click)="login()">Prijavi se</button>
+</div>

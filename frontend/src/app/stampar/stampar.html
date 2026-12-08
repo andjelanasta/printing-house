@@ -1,0 +1,181 @@
+@if (!ulogovan || ulogovan.tipKorisnika !== "STAMPAR") {
+    <p>Pristup dozvoljen samo štamparijama.</p>
+} @else {
+    <h2>Moji proizvodi</h2>
+    <h3>Moj profil</h3>
+@if (!editModProfil) {
+    <p>{{ ulogovan.nazivInstitucije }} - {{ ulogovan.adresa }}</p>
+
+    <p>{{ ulogovan.email }} | {{ ulogovan.telefon }}</p>
+    
+    <button (click)="ukljuciEditProfil()">Izmeni profil</button>
+    <app-map 
+    [hidden]="!(ulogovan?.latitude && ulogovan?.longitude)"
+    [latitude]="ulogovan?.latitude ?? null" 
+    [longitude]="ulogovan?.longitude ?? null"
+    [naslovMarkera]="ulogovan?.nazivInstitucije ?? 'Moja štamparija'">
+    </app-map>
+
+    @if (!(ulogovan?.latitude && ulogovan?.longitude)) {
+        <p><em>Štamparija još nije unela lokaciju.</em></p>
+    }
+} @else {
+    <div>
+        Ime: <input type="text" [(ngModel)]="editIme" name="editIme"><br>
+        Prezime: <input type="text" [(ngModel)]="editPrezime" name="editPrezime"><br>
+        Telefon: <input type="text" [(ngModel)]="editTelefon" name="editTelefon"><br>
+        Email: <input type="email" [(ngModel)]="editEmail" name="editEmail"><br>
+        Naziv institucije: <input type="text" [(ngModel)]="editNazivInstitucije" name="editNazivInstitucije"><br>
+        Adresa: <input type="text" [(ngModel)]="editAdresa" name="editAdresa"><br>
+        <button (click)="sacuvajProfil()">Sačuvaj</button>
+        <button (click)="editModProfil = false">Otkaži</button>
+    </div>
+}
+    <span [style.color]="greska ? 'red' : 'green'">{{poruka}}</span>
+
+    <h3>Uvoz iz JSON-a</h3>
+    <input type="file" accept="application/json" (change)="onJsonSelected($event)">
+    <button (click)="uvezi()">Uvezi proizvode</button>
+
+    <h3>Ručno dodavanje proizvoda</h3>
+    <div>
+        Šifra: <input type="text" [(ngModel)]="sifra" name="sifra"><br>
+        Naziv: <input type="text" [(ngModel)]="naziv" name="naziv"><br>
+        Opis: <textarea [(ngModel)]="opis" name="opis"></textarea><br>
+
+        Kategorija:
+        <select [(ngModel)]="izabranaKategorijaId" name="izabranaKategorijaId" (change)="onKategorijaChange()">
+            <option [value]="0">-- izaberi --</option>
+            @for (k of kategorije; track k.id) {
+                <option [value]="k.id">{{ k.naziv }}</option>
+            }
+        </select>
+
+        Potkategorija:
+        <select [(ngModel)]="izabranaPotkategorijaId" name="izabranaPotkategorijaId">
+            <option [value]="0">-- izaberi --</option>
+            @for (p of potkategorijeFiltrirane; track p.id) {
+                <option [value]="p.id">{{ p.naziv }}</option>
+            }
+        </select><br>
+
+        Cena: <input type="number" [(ngModel)]="jedinicnaCena" name="jedinicnaCena"><br>
+        Količina na lageru: <input type="number" [(ngModel)]="kolicinaNaLageru" name="kolicinaNaLageru"><br>
+        Boje (odvojene zarezom): <input type="text" [(ngModel)]="boje" name="boje" placeholder="Bela,Crna,Plava"><br>
+        Slika: <input type="file" accept="image/jpeg,image/png,image/gif" (change)="onFileSelected($event)"><br>
+
+        <button (click)="dodajProizvod()">Dodaj proizvod</button>
+    </div>
+
+        <h3>Lista proizvoda</h3>
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>Slika</th><th>Šifra</th><th>Naziv</th><th>Kategorija</th>
+            <th>Cena</th><th>Lager</th><th>Boje</th><th>Akcije</th>
+        </tr>
+        @for (p of proizvodi; track p.id) {
+            <tr>
+                <td>
+                    @if (p.slikaUrl) {
+                        <img [src]="'http://localhost:8080/uploads/product-images/' + p.slikaUrl" width="50" height="50">
+                    }
+                </td>
+                <td>{{ p.sifra }}</td>
+                <td>{{ p.naziv }}</td>
+                <td>{{ p.nazivKategorije }} / {{ p.nazivPotkategorije }}</td>
+                <td>{{ p.jedinicnaCena }} din</td>
+                <td>{{ p.kolicinaNaLageru }}</td>
+                <td>{{ p.boje.join(", ") }}</td>
+                <td>
+                    <button (click)="pocniIzmenuProizvoda(p)">Izmeni</button>
+                    <button (click)="obrisiProizvod(p.id)">Obriši</button>
+                </td>
+            </tr>
+            @if (izmenaProizvodaId === p.id) {
+                <tr>
+                    <td colspan="8">
+                        <div style="padding: 10px; background: #f5f5f5;">
+                            Šifra: <input type="text" [(ngModel)]="izmSifra" name="izmSifra"><br>
+                            Naziv: <input type="text" [(ngModel)]="izmNaziv" name="izmNaziv"><br>
+                            Opis: <textarea [(ngModel)]="izmOpis" name="izmOpis"></textarea><br>
+                            Cena: <input type="number" [(ngModel)]="izmJedinicnaCena" name="izmJedinicnaCena"><br>
+                            Lager: <input type="number" [(ngModel)]="izmKolicinaNaLageru" name="izmKolicinaNaLageru"><br>
+                            Boje: <input type="text" [(ngModel)]="izmBoje" name="izmBoje"><br>
+                            <button (click)="sacuvajIzmenuProizvoda()">Sačuvaj</button>
+                            <button (click)="otkaziIzmenuProizvoda()">Otkaži</button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        } @empty {
+            <tr><td colspan="8">Nema proizvoda.</td></tr>
+        }
+    </table>
+}
+
+
+    <hr>
+    <h3>Narudžbine</h3>
+    @for (f of fakture; track f.id) {
+        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+            <p><strong>Klijent narudžbine #{{ f.id }}</strong> | {{ f.datum | date:'dd.MM.yyyy HH:mm' }}</p>
+            <table border="1" cellpadding="4">
+                <tr><th>Proizvod</th><th>Boja</th><th>Usluga</th><th>Količina</th><th>Cena</th></tr>
+                @for (s of f.stavke; track s.id) {
+                    <tr>
+                        <td>{{ s.nazivProizvoda }}</td>
+                        <td>{{ s.boja }}</td>
+                        <td>{{ s.nazivUsluge || "-" }}</td>
+                        <td>{{ s.kolicina }}</td>
+                        <td>{{ s.ukupnaCenaStavke }} din</td>
+                    </tr>
+                }
+            </table>
+            <p><strong>Ukupno: {{ f.ukupanIznos }} din</strong></p>
+            <a [href]="'http://localhost:8080/fakture/' + f.id + '/pdf'" target="_blank">📄 Preuzmi PDF fakturu</a>
+            <label>Status:
+                <select [ngModel]="f.status" (ngModelChange)="promeniStatus(f.id, $event)" name="status{{f.id}}">
+                    @for (s of statusi; track s) {
+                        <option [value]="s">{{ s }}</option>
+                    }
+                </select>
+            </label>
+        </div>
+    } @empty {
+        <p>Nema narudžbina.</p>
+    }
+
+
+        <hr>
+    <h3>Otvorene javne nabavke (licitacije)</h3>
+    @for (n of otvoreneNabavke; track n.id) {
+        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+            <p><strong>Nabavka #{{ n.id }}</strong> | Klijent: {{ n.nazivKlijenta }}</p>
+            <table border="1" cellpadding="4">
+                <tr><th>Proizvod</th><th>Količina</th></tr>
+                @for (s of n.stavke; track s.id) {
+                    <tr>
+                        <td>{{ s.nazivProizvoda }}</td>
+                        <td>{{ s.kolicina }}</td>
+                    </tr>
+                }
+            </table>
+
+            @if (ponudaZaNabavkuId !== n.id) {
+                <button (click)="pocniPonudu(n)">Pošalji ponudu</button>
+            } @else {
+                <div style="margin-top: 10px;">
+                    @for (s of n.stavke; track s.id) {
+                        <div>
+                            {{ s.nazivProizvoda }} ({{ s.kolicina }} kom) — cena po komadu:
+                            <input type="number" [(ngModel)]="ceneStavki[s.id]" [name]="'cena' + s.id" min="0">
+                        </div>
+                    }
+                    <button (click)="posaljiPonudu(n)">Potvrdi ponudu</button>
+                    <button (click)="ponudaZaNabavkuId = null">Otkaži</button>
+                </div>
+            }
+        </div>
+    } @empty {
+        <p>Trenutno nema otvorenih javnih nabavki.</p>
+    }
